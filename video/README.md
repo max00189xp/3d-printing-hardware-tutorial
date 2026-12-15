@@ -2,7 +2,7 @@
 
 [播放 1080p 教學影片](3D列印機原理_從一捲線材到立體成品.mp4) · [繁體中文字幕](字幕/3D列印機原理_從一捲線材到立體成品.srt) · [搭配講義](../v2/index.html)
 
-全片約 5 分 33 秒。影片已包含臺灣華語合成旁白和繁體中文字幕。直接播放 MP4 即可，SRT 另存供剪輯使用。
+全片約 5 分 33 秒，使用講者本人授權的聲音合成臺灣華語旁白，並附繁體中文字幕。直接播放 MP4 即可，SRT 另存供剪輯使用。
 
 | 時間 | 課堂內容 |
 | --- | --- |
@@ -18,7 +18,9 @@
 
 ## 在 Windows 重建影片
 
-在這個資料夾的 PowerShell 7 執行下列指令。製作環境使用 Microsoft Yating 臺灣華語語音、Noto Sans TC、Windows Media Foundation，以及已安裝 Pillow、NumPy 和 OpenCV 的 Python。重建會重新產生同名影片及字幕。
+公開的重建程序使用 Microsoft Yating 臺灣華語語音，專案未公開講者的聲音樣本。重建會覆寫同名影片及字幕，請先備份正式版，以保留講者的合成旁白。
+
+請在這個資料夾的 PowerShell 7 執行下列指令。製作環境需要 Noto Sans TC、Windows Media Foundation，以及已安裝 Pillow、NumPy 和 OpenCV 的 Python。
 
 ```powershell
 .\narrate.ps1
