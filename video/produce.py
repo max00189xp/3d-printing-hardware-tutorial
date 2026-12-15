@@ -1,7 +1,7 @@
 """Run from video/ after narrate.ps1. Use --preview to proof the artwork."""
 from scenes import scene,compose
 from track import timeline,mix,FPS,SR,BASE,stamp
-from art import Image,ease,Path,W,H
+from art import Image,ease,Path,W,H,px
 import time,sys
 from encoder import Encoder
 
@@ -19,7 +19,7 @@ def produce(rows,srt):
     start=time.time()
     sound=mix(rows)
     total=rows[-1].end
-    enc=Encoder('work/render.mp4',W,H,FPS,SR,1870000)
+    enc=Encoder('work/render_hd.mp4',px(W),px(H),FPS,SR,2800000)
     prev=None
     for r in rows:
         if not r.j:print(r.tag,stamp(r.start),round(time.time()-start,1),flush=True)

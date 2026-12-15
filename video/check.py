@@ -1,6 +1,7 @@
 """Move the index before media data for progressive playback, then verify."""
 from encoder import *
 from track import timeline,BASE,FPS,SR
+from soundcheck import compare
 from pathlib import Path
 import struct,re,sys
 def faststart(raw):
@@ -58,15 +59,18 @@ def decode_audio(path):
     return np.frombuffer(b''.join(pcm),'<i2')
 def verify():
     rows,srt=timeline()
-    raw=faststart(Path('work/render.mp4').read_bytes())
+    raw=faststart(Path('work/render_hd.mp4').read_bytes())
     assert b'avc1' in raw and b'mp4a' in raw
     path=Path(BASE+'.mp4')
     path.write_bytes(raw)
     print(path,len(raw))
     assert (Path('字幕')/(BASE+'.srt')).read_text(encoding='utf-8-sig')==srt
     sample=decode_audio(path)
+    sample.tofile('work/decoded_hd.pcm')
     print('audio duration',len(sample)/SR,'video duration',rows[-1].end/FPS)
     assert abs(len(sample)/SR-rows[-1].end/FPS)<.15
+    issues=compare(rows,sample)
+    assert not issues, 'Decoded soundtrack differs from the source WAVs'
     rms=[]
     for r in rows:
         d=sample[(r.start+r.lead)*SR//FPS:r.last*SR//FPS]
@@ -80,11 +84,11 @@ def verify():
     while True:
         ok,frame=cap.read()
         if not ok:break
-        assert frame.shape==(720,1280,3)
+        assert frame.shape==(1080,1920,3)
         if n in targets:
             r=targets[n]
-            assert np.count_nonzero(frame[625:697,:,1]>200)>1500
-            if r.id in [2,11,19,27,42,53,65,67]:cv2.imwrite(f'work/encoded{r.id}.png',frame)
+            assert np.count_nonzero(frame[938:1046,:,1]>200)>3000
+            if r.id in [2,4,11,19,27,42,53,65,67]:cv2.imwrite(f'work/hd{r.id}.png',frame)
         n+=1
     cap.release()
     assert n==rows[-1].end

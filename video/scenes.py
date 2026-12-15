@@ -1,4 +1,5 @@
 from art import *
+from illustrations import printer, electronics, cross_section, step_icon, spool, part_icon
 from track import FPS
 from math import atan2,ceil
 def cover(im,closing,f,t,i):
@@ -24,22 +25,15 @@ def cover(im,closing,f,t,i):
     if f>.86:
         txt(im,937,124,'逐層成形',27,mint,'Bold','c')
 def location(im,j,t):
-    panel(im,(54,185,592,589))
-    image_at(im,322,385,crop(2,(112,56,424,373),386))
-    coords=[(164,88,31),(305,66,24),(317,183,40),(256,330,24)]
-    x,y,r=coords[j]
-    target(im,322+(x-268)*386/312,385+(y-214.5)*386/312,t,r)
+    printer(im,j,t)
     for k,a in enumerate([('機架','固定各個零件'),('料架與線材','支撐料捲、放出線材'),('列印頭','送線、加熱、出料'),('列印床','黏住首層、承托成品')]):
-        part(im,622,189+104*k,[3,1,7,11][k],*a,k==j,600)
-    if j==1:
-        image_at(im,95,239,crop(2,(19,57,97,115),67))
-        arrow(im,136,231,335,205,fire)
+        part(im,622,189+104*k,k+1,*a,k==j,600)
 def power(im,j,t):
     panel(im,(54,185,576,589),True)
     for k,(y,name,detail) in enumerate([(331,'控制主板','讀取指令'),(381,'步進馬達','分步轉動')]):
         x=112+244*k
         box(im,(x-2,226,x+162,367),white,15)
-        image_at(im,x+79,296,crop(1,(22,y-22,84,y+22),157))
+        image_at(im,x+79,296,electronics(k))
         txt(im,x+79,413,name,30,white,'Bold','c')
         txt(im,x+79,470,detail,25,mint,'Medium','c')
     arrow(im,289,300,341,300,orange)
@@ -74,25 +68,8 @@ def power(im,j,t):
             box(im,(x-21,y-31,x+21,y+31),fire,6)
             line(im,[(x,y-31),(x,y+31)],orange,7)
 def feeding(im,j,t):
-    panel(im,(54,184,560,591))
-    image_at(im,287,386,crop(3,(15,70,187,327),260))
     k=[0,0,1,1,2,3][j]
-    y=[287,365,459,540][k]
-    x=340
-    target(im,x,y,t,[42,40,38,25][k])
-    for r in range(4):
-        yy=207+((t*62+r*79)%318)
-        dot(im,x,yy,5,white)
-        dot(im,x,yy,3,fire)
-    for a in [-1,1]:
-        cx=x+34*a
-        for u in range(3):
-            theta=-a*t*2.3+u*2*pi/3
-            dot(im,cx+17*cos(theta),287+17*sin(theta),3,ink)
-    if k==1:
-        for yy in [350,371,392]:arrow(im,257,yy,202+5*sin(t*4),yy,blue)
-    if k==2:
-        for yy in [445,464]:arrow(im,452+6*cos(t*4),yy,393,yy,fire)
+    cross_section(im,k,t)
     for l,(a,b) in enumerate([('進料齒輪','夾住線材，往下推送'),('散熱區','保持硬度，避免提早軟化'),('加熱塊','加熱線材，讓塑膠能流動'),('噴嘴','經過細孔，擠成細線')]):
         part(im,593,189+l*104,l+1,a,b,l==k,632)
 def axis_demo(im,j,t,p):
@@ -179,23 +156,24 @@ def top_view(im,preview,j,p,t):
         txt(im,1005,513,'填充',23,ink)
 
 STEPS=[
-('取得 3D 模型','建立模型','也可以使用現成模型檔',(94,91,175,142)),
-('設定切片參數','選擇機型與材料','設定層高、填充率、溫度',(356,90,438,142)),
-('產生列印路徑','先分層，再規劃路徑','輸出列印指令，例如 G-code',(93,238,171,286)),
-('準備平台與預熱','清潔、校正、確認間隙','預熱噴嘴和平台',(355,238,438,288)),
-('逐層列印','觀察第一層','線條連續，並且貼住平台',(91,386,186,445)),
-('冷卻後取件','停機，等待成品與平台冷卻','取件後再移除支撐、修整邊緣',(355,386,433,440))]
+('取得 3D 模型','建立模型','也可以使用現成模型檔'),
+('設定切片參數','選擇機型與材料','設定層高、填充率、溫度'),
+('產生列印路徑','先分層，再規劃路徑','輸出列印指令，例如 G-code'),
+('準備平台與預熱','清潔、校正、確認間隙','預熱噴嘴和平台'),
+('逐層列印','觀察第一層','線條連續，並且貼住平台'),
+('冷卻後取件','停機，等待成品與平台冷卻','取件後再移除支撐、修整邊緣')]
 def process(im,k,f,t,j):
-    name,line1,line2,rect=STEPS[k]
+    name,line1,line2=STEPS[k]
     panel(im,(54,184,1226,485))
-    image_at(im,274,334,crop(5,rect,306))
+    image_at(im,274,334,step_icon(k,318))
     line(im,[(496,216),(496,450)],edge,2)
     txt(im,549,249,f'步驟  {k+1:02}   /   06',25,ocean)
     txt(im,547,322,line1,40,ink,'Black',limit=640)
     txt(im,549,403,line2,32,fire if j else muted,limit=626)
     if k==2:
-        for l in range(int(16*ease(f*1.7))):
-            line(im,[(197,395-l*8),(350,395-l*8)],mint,2)
+        y=262+128*((t*.38)%1)
+        line(im,[(197,y),(350,y)],white,3)
+        dot(im,351,y,5,mint)
     if k==4:
         x=134+283*ease(f*1.4)
         line(im,[(134,456),(x,456)],fire,6)
@@ -206,18 +184,18 @@ def process(im,k,f,t,j):
         txt(im,x+88,549,f'{l+1}   {s}',25,mint if k==l else muted,'Bold','c')
         if k==l:box(im,(x+6,580,x+7+164*f,585),orange,0)
 def materials(im,j,t):
-    for k,(name,attr,example,coord,col) in enumerate([
-        ('PLA','容易列印','初次練習、外觀模型',(155,63,241,111),'#0860a4'),
-        ('PETG','韌性較佳','耐用的硬質零件',(416,63,502,111),'#226644'),
-        ('ABS','較耐熱','冷卻收縮時容易翹曲',(155,197,241,245),'#a23919'),
-        ('TPU','柔軟有彈性','保護墊，通常慢速列印',(416,197,502,245),'#90600a')]):
+    for k,(name,attr,example,col) in enumerate([
+        ('PLA','容易列印','初次練習、外觀模型','#0860a4'),
+        ('PETG','韌性較佳','耐用的硬質零件','#226644'),
+        ('ABS','較耐熱','冷卻收縮時容易翹曲','#a23919'),
+        ('TPU','柔軟有彈性','保護墊，通常慢速列印','#90600a')]):
         x=54+598*(k%2);y=185+210*(k//2)
         on=(j==k and j<3) or (j==4 and k==3)
         box(im,(x,y,x+573,y+191),white,18,col if on else edge,5 if on else 1)
         txt(im,x+34,y+51,name,39,col,'Black')
         txt(im,x+34,y+105,attr,30,ink)
         txt(im,x+34,y+151,example,24,muted,'Medium')
-        image_at(im,x+451,y+80-(4*sin(t*3) if on else 0),crop(6,coord,183))
+        image_at(im,x+451,y+80-(4*sin(t*3) if on else 0),spool(k,158))
         if on:
             line(im,[(x+383,y+145),(x+512,y+145)],col,4)
             dot(im,x+383+129*((t*.48)%1),y+145,7,col)
@@ -283,9 +261,8 @@ def quiz(im,k,j,t,remaining):
         for n,(name,ans) in enumerate(a):
             x=250+n*390
             if k==0:
-                y=[180,229,280][n]
-                image_at(im,x,301,crop(1,(28,y-22,80,y+22),155))
-            else:image_at(im,x,301,crop(5,STEPS[n][3],200))
+                image_at(im,x,301,part_icon(n))
+            else:image_at(im,x,301,step_icon(n,205))
             if n<2:arrow(im,x+138,324,x+244,324,fire,5)
             txt(im,x,425,name,31,ink,'Bold','c')
             if j:txt(im,x,514,ans,32,ocean,'Black','c')

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 FPS=24
 SR=48000
-BASE='3D列印機原理_從一捲線材到立體成品'
+BASE='3D列印機原理_從一捲線材到立體成品_修正版1080p'
 def stamp(n):
     ms=round(1000*n/FPS)
     return f'{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}'
@@ -30,7 +30,11 @@ def timeline():
         a=a[max(0,indices[0]-1100):indices[-1]+2000].astype(float)
         # Equalize sentence levels without changing pitch or timing.
         a*=min(27000/max(abs(a)),3500/np.sqrt(np.mean(a*a)))
-        pcm=np.interp(np.arange(round(len(a)*SR/rate))*rate/SR,np.arange(len(a)),a).astype('f')
+        # Multiply only after converting to float. On Windows, int32 wraps
+        # after 97392 output samples at 22050 -> 48000 Hz.
+        times=np.arange(round(len(a)*SR/rate),dtype=np.float64)*(rate/SR)
+        assert abs(times[-1]-(len(a)-1))<1 and times[0]==0
+        pcm=np.interp(times,np.arange(len(a)),a).astype('f')
         j=len(groups[tag])
         lead=4 if j else 8
         if i==0:lead=16

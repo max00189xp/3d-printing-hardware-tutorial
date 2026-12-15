@@ -1,12 +1,15 @@
-"""Illustrations, type and projection helpers. Uses the embedded v2 artwork."""
+"""Render the logical 1280 x 720 layout on a native 1920 x 1080 canvas."""
 from PIL import Image,ImageDraw,ImageFont
 import numpy as np
 from functools import lru_cache
-import io,re,base64,ctypes as c
+import io,ctypes as c
 from pathlib import Path
 from math import pi,cos,sin,exp
 
 W,H=1280,720
+S=1.5
+def px(v):return round(v*S)
+def bounds(b):return tuple(map(px,b))
 ink='#102b43'; muted='#416078'; ocean='#006a75'; mint='#46e0ca'; orange='#ff973b'
 fire='#bd4912'; white='#ffffff'; edge='#c5d7dd'; paper='#edf4f5'; night='#092139'
 violet='#8377cc'; blue='#316dc0'
@@ -46,39 +49,33 @@ def letter(s,sz,color,weight,limit):
     ImageDraw.Draw(im).text((5,pad-center),s,font=f,fill=color)
     return im
 def txt(im,x,y,s,size=28,col=ink,weight='Bold',align='l',limit=None):
-    t=letter(str(s),size,col,weight,limit)
+    x,y=px(x),px(y)
+    t=letter(str(s),px(size),col,weight,px(limit) if limit else None)
     xx={'c':x-t.width/2,'l':x-5,'r':x-t.width+5}[align]
     im.paste(t,(round(xx),round(y-t.height/2)),t)
 def box(im,b,c,r=14,outline=None,width=1):
-    ImageDraw.Draw(im).rounded_rectangle(b,r,c,outline,width=width)
+    ImageDraw.Draw(im).rounded_rectangle(bounds(b),px(r),c,outline,width=px(width))
 def line(im,p,c,w=3):
-    ImageDraw.Draw(im).line(p,c,width=w,joint='curve')
+    ImageDraw.Draw(im).line([(px(x),px(y)) for x,y in p],c,width=px(w),joint='curve')
 def dot(im,x,y,r,c):
-    ImageDraw.Draw(im).ellipse((x-r,y-r,x+r,y+r),fill=c)
-def poly(im,p,c):ImageDraw.Draw(im).polygon(p,c)
+    ImageDraw.Draw(im).ellipse(bounds((x-r,y-r,x+r,y+r)),fill=c)
+def poly(im,p,c):ImageDraw.Draw(im).polygon([(px(x),px(y)) for x,y in p],c)
 def arrow(im,x,y,X,Y,c,w=4):
     from math import atan2
     a=atan2(Y-y,X-x)
     line(im,[(x,y),(X-6*cos(a),Y-6*sin(a))],c,w)
     poly(im,[(X,Y)]+[(X-16*cos(a+d),Y-16*sin(a+d)) for d in [-.5,.5]],c)
 def ring(im,x,y,r,c,w=4):
-    ImageDraw.Draw(im).ellipse((x-r,y-r,x+r,y+r),outline=c,width=w)
+    ImageDraw.Draw(im).ellipse(bounds((x-r,y-r,x+r,y+r)),outline=c,width=px(w))
 def image_at(im,x,y,pic):
+    x,y=px(x),px(y)
     im.paste(pic,(round(x-pic.width/2),round(y-pic.height/2)),pic if pic.mode=='RGBA' else None)
 def scaled(pic,w):
     return pic.resize((w,round(pic.height*w/pic.width)),Image.Resampling.LANCZOS)
-source=Path('../v2/index.html').read_text(encoding='utf8')
-refs=re.findall('data:image/jpeg;base64,([A-Za-z0-9+/=]+)',source)
-assert len(refs)==8
-@lru_cache(None)
-def original(i):
-    return Image.open(io.BytesIO(base64.b64decode(refs[i]))).convert('RGB')
-@lru_cache(48)
-def crop(i,b,w):
-    return scaled(original(i).crop(tuple(2*x for x in b)),w)
 @lru_cache(2)
 def background(dark):
-    y,x=np.mgrid[0:H,0:W]
+    y,x=np.ogrid[0:px(H),0:px(W)]
+    y,x=y/S,x/S
     z=np.exp(-((x-913)**2+(y-325)**2)/370**2)[:,:,None]
     arr=[9,29,49]+z*[13,37,42] if dark else [240,246,246]-z*[15,6,4]
     im=Image.fromarray(arr.astype('uint8'))
@@ -162,7 +159,7 @@ def vase_layers():
     layers=[]
     for k,r in enumerate(vase_slices()):
         im.paste(r,(0,918-k*6),r)
-        layers.append(scaled(im,350))
+        layers.append(scaled(im,px(350)))
     return layers
 def vase_image(n):
     return vase_layers()[n]
@@ -170,8 +167,8 @@ def vase(im,x,y,f,t,head=True,shift=False):
     n=int(150*clamp(f))
     pic=vase_image(n)
     if shift:
-        image_at(im,x+42,y-343+94,pic.crop((0,0,350,188)))
-        image_at(im,x,y-343+289,pic.crop((0,188,350,390)))
+        image_at(im,x+42,y-343+94,pic.crop(bounds((0,0,350,188))))
+        image_at(im,x,y-343+289,pic.crop(bounds((0,188,350,390))))
     else:image_at(im,x,y-148,pic)
     if head:
         a=t*3.3
