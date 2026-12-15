@@ -6,6 +6,7 @@
 
 - [公開上課講義](https://max00189xp.github.io/3d-printing-hardware-tutorial/v2/)
 - [單檔 HTML](v2/index.html)
+- [課後測驗](https://max00189xp.github.io/3d-printing-hardware-tutorial/v2/#quiz)（Google 表單，需連線）
 
 公開頁面上的「下載離線講義」可儲存單檔 HTML。八張清晰配圖、樣式與分頁程式都內嵌在檔案中，可用瀏覽器離線開啟。桌面版並排顯示圖文，窄螢幕依序顯示。支援章節、子題、前後頁、方向鍵、圖解放大與列印。
 
