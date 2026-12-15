@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 FPS=24
 SR=48000
-BASE='3D列印機原理_從一捲線材到立體成品_修正版1080p'
+BASE='3D列印機原理_從一捲線材到立體成品'
 def stamp(n):
     ms=round(1000*n/FPS)
     return f'{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}'
